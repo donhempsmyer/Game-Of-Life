@@ -21,5 +21,18 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 	if (!drawSurface) { return; }
 	drawSurface->SetPen(*wxBLACK);
 	drawSurface->SetBrush(*wxWHITE);
-	drawSurface->DrawRectangle(5,5,50,50);
+	
+	int xColumnStart = 0;
+	int yColumnStart = 0;
+
+	for (int rowNum = 0; rowNum < 15; rowNum++)
+	{
+		for (int columnNum = 0; columnNum < 15; columnNum++)
+		{
+			drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
+			xColumnStart = xColumnStart + mCellWidth;
+		}
+		yColumnStart = yColumnStart + mCellHeight;
+		xColumnStart = 0;
+	}
 }
