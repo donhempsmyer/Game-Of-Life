@@ -9,7 +9,7 @@ public:
 
 private:
 	int mGridSize = 15;
-	int mCellWidth = 10;
-	int mCellHeight = 10;
+	int mCellWidth;
+	int mCellHeight;
 };
 

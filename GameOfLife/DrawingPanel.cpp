@@ -22,12 +22,18 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 	drawSurface->SetPen(*wxBLACK);
 	drawSurface->SetBrush(*wxWHITE);
 	
+	int panelWidth;
+	int panelHeight;
+	GetClientSize(&panelWidth, &panelHeight);
+
+	mCellWidth = panelWidth / mGridSize;
+	mCellHeight = panelHeight / mGridSize;
 	int xColumnStart = 0;
 	int yColumnStart = 0;
 
-	for (int rowNum = 0; rowNum < 15; rowNum++)
+	for (int rowNum = 0; rowNum < mGridSize; rowNum++)
 	{
-		for (int columnNum = 0; columnNum < 15; columnNum++)
+		for (int columnNum = 0; columnNum < mGridSize; columnNum++)
 		{
 			drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
 			xColumnStart = xColumnStart + mCellWidth;
