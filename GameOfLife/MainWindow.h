@@ -6,13 +6,19 @@
 class MainWindow :  public wxFrame
 {
 public:
+
+	static int const _GridSize = 15;
+
 	MainWindow();
 	~MainWindow();
 	void OnSizeChanged(wxSizeEvent& event);
+	void InitializeGrid();
 
 
 private:
 	DrawingPanel* _drawPanel = nullptr;
 	wxBoxSizer* _sizer = nullptr;
+	std::vector<std::vector<bool>> _gameBoard;
+	
 };
 

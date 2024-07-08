@@ -14,6 +14,11 @@ DrawingPanel::~DrawingPanel()
 {
 }
 
+void DrawingPanel::SetGridSize()
+{
+	mGridSize = MainWindow::_GridSize;
+}
+
 void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 {
 	wxAutoBufferedPaintDC dc(this);
@@ -26,6 +31,8 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 	int panelWidth;
 	int panelHeight;
 	GetClientSize(&panelWidth, &panelHeight);
+
+	SetGridSize();
 
 	mCellWidth = panelWidth / mGridSize;
 	mCellHeight = panelHeight / mGridSize;
@@ -43,3 +50,5 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 		xColumnStart = 0;
 	}
 }
+
+
