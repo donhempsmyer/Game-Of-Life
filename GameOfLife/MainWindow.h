@@ -8,10 +8,11 @@ class MainWindow :  public wxFrame
 public:
 	MainWindow();
 	~MainWindow();
+	void OnSizeChanged(wxSizeEvent& event);
 
-	DrawingPanel* drawPanel;
 
 private:
-
+	DrawingPanel* _drawPanel = nullptr;
+	wxBoxSizer* _sizer = nullptr;
 };
 

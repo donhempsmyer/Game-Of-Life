@@ -3,7 +3,8 @@
 #include "wx/dcbuffer.h"
 #include "MainWindow.h"
 
-DrawingPanel::DrawingPanel(wxFrame* parent) : wxPanel(parent, wxID_ANY, wxPoint(0, 0), wxSize(200, 200))
+DrawingPanel::DrawingPanel(wxFrame* parent, wxSize size)
+	: wxPanel(parent, wxID_ANY, wxPoint(0, 0), size)
 {
 	this->SetBackgroundStyle(wxBG_STYLE_PAINT);
 	this->Bind(wxEVT_PAINT, &DrawingPanel::OnPaint, this);

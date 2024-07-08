@@ -3,13 +3,13 @@
 class DrawingPanel :  public wxPanel
 {
 public:
-	DrawingPanel(wxFrame* parent);
+	DrawingPanel(wxFrame* parent, wxSize size);
 	~DrawingPanel();
 	void OnPaint(wxPaintEvent& paintEvent);
 
 private:
 	int mGridSize = 15;
-	int mCellWidth;
-	int mCellHeight;
+	int mCellWidth = 0;
+	int mCellHeight = 0;
 };
 
