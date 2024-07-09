@@ -6,12 +6,15 @@ wxEND_EVENT_TABLE()
 
 MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint(0, 0), wxSize(200, 200)) 
 {
+	_windowStatusBar = CreateStatusBar(2);
+	UpdateStatusBar();
 	_drawPanel = new DrawingPanel(this, wxSize(100,100), _gameBoard);
 	_sizer = new wxBoxSizer(wxVERTICAL);
 	_sizer->Add(_drawPanel, 1, wxEXPAND | wxALL);
 	Bind(wxEVT_SIZE, &MainWindow::OnSizeChanged, this);
 	SetSizer(_sizer);
 	InitializeGrid();
+	this->Layout();
 }
 
 MainWindow::~MainWindow()
@@ -34,6 +37,13 @@ void MainWindow::InitializeGrid()
 	{
 		_gameBoard[ndx].resize(_GridSize);
 	}
+}
+
+void MainWindow::UpdateStatusBar()
+{	
+	SetStatusText("Generations: " + std::to_string(_generationCount), 0);
+	SetStatusText("Living Cells: " + std::to_string(_livingCellCount), 1);
+	
 }
 
 
