@@ -9,12 +9,19 @@ public:
 
 	static int const _GridSize = 15;
 	wxStatusBar* _windowStatusBar = nullptr;
+	wxToolBar* _windowToolBar = nullptr;
 
 	MainWindow();
 	~MainWindow();
 	void OnSizeChanged(wxSizeEvent& event);
 	void InitializeGrid();
 	void UpdateStatusBar();
+
+	void OnPlayButtonClick(wxCommandEvent& event);
+	void OnPauseButtonClick(wxCommandEvent& event);
+	void OnNextButtonClick(wxCommandEvent& event);
+	void OnTrashButtonClick(wxCommandEvent& event);
+
 
 	wxDECLARE_EVENT_TABLE();
 
