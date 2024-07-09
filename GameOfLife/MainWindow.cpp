@@ -100,6 +100,27 @@ void MainWindow::OnTrashButtonClick(wxCommandEvent& event)
 {
 }
 
+int MainWindow::LivingNeighborCount(int _column, int _row)
+{
+	int livingCount = 0;
+
+	for (int i = (_column - 1); i > 0 && i < (_column + 2) && i < _GridSize; i++)
+	{
+		for (int j = (_row  - 1); j > 0 && j < (_row + 2) && j < _GridSize; j++)
+		{
+			if (i == _column && j == _row)
+			{
+				continue;
+			}
+			if (_gameBoard[i][j] == true)
+			{
+				livingCount++;
+			}
+		}
+	}
+	return livingCount;
+}
+
 
 
 

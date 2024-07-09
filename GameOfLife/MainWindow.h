@@ -22,6 +22,8 @@ public:
 	void OnNextButtonClick(wxCommandEvent& event);
 	void OnTrashButtonClick(wxCommandEvent& event);
 
+	int LivingNeighborCount(int _row, int _column);
+
 
 	wxDECLARE_EVENT_TABLE();
 
