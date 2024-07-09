@@ -1,13 +1,17 @@
+
 #include "DrawingPanel.h"
 #include "wx/graphics.h"
 #include "wx/dcbuffer.h"
 #include "MainWindow.h"
 
-DrawingPanel::DrawingPanel(wxFrame* parent, wxSize size)
-	: wxPanel(parent, wxID_ANY, wxPoint(0, 0), size)
+DrawingPanel::DrawingPanel(wxFrame* parent, wxSize size, std::vector < std::vector<bool>>& _gameBoard) : wxPanel(parent, wxID_ANY, wxPoint(0, 0), size), rGameBoard(_gameBoard)
 {
 	this->SetBackgroundStyle(wxBG_STYLE_PAINT);
 	this->Bind(wxEVT_PAINT, &DrawingPanel::OnPaint, this);
+	this->Bind(wxEVT_LEFT_UP, &DrawingPanel::OnMouseUp, this);
+
+	_point.x = 0;
+	_point.y = 0;
 }
 
 DrawingPanel::~DrawingPanel()
@@ -17,6 +21,32 @@ DrawingPanel::~DrawingPanel()
 void DrawingPanel::SetGridSize()
 {
 	mGridSize = MainWindow::_GridSize;
+}
+
+void DrawingPanel::OnMouseUp(wxMouseEvent& event)
+{
+	_point.x = event.GetX();
+	_point.y = event.GetY();
+	int panelWidth;
+	int panelHeight;
+	GetClientSize(&panelWidth, &panelHeight);
+
+	mCellWidth = panelWidth / mGridSize;
+	mCellHeight = panelHeight / mGridSize;
+
+	int xNDX = _point.x / mCellWidth;
+	int yNDX = _point.y / mCellHeight;
+
+	if (rGameBoard[xNDX][yNDX] == true)
+	{
+		rGameBoard[xNDX][yNDX] = false;
+	}
+	else if (rGameBoard[xNDX][yNDX] == false)
+	{
+		rGameBoard[xNDX][yNDX] = true;
+	}
+
+	Refresh();
 }
 
 void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
