@@ -73,6 +73,14 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 	{
 		for (int columnNum = 0; columnNum < mGridSize; columnNum++)
 		{
+			if (rGameBoard[columnNum][rowNum] == true)
+			{
+				drawSurface->SetBrush(*wxLIGHT_GREY);
+			}
+			else if (rGameBoard[columnNum][rowNum] == false)
+			{
+				drawSurface->SetBrush(*wxWHITE);
+			}
 			drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
 			xColumnStart = xColumnStart + mCellWidth;
 		}
