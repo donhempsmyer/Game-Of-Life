@@ -14,6 +14,8 @@ public:
 	void OnSizeChanged(wxSizeEvent& event);
 	void InitializeGrid();
 
+	wxDECLARE_EVENT_TABLE();
+
 
 private:
 	DrawingPanel* _drawPanel = nullptr;

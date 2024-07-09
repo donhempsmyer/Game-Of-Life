@@ -1,5 +1,9 @@
 #include "MainWindow.h"
 
+wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
+EVT_SIZE(MainWindow::OnSizeChanged)
+wxEND_EVENT_TABLE()
+
 MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint(0, 0), wxSize(200, 200)) 
 {
 	_drawPanel = new DrawingPanel(this, wxSize(100,100), _gameBoard);
@@ -31,6 +35,8 @@ void MainWindow::InitializeGrid()
 		_gameBoard[ndx].resize(_GridSize);
 	}
 }
+
+
 
 
 
