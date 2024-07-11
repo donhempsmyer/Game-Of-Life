@@ -124,7 +124,7 @@ int MainWindow::LivingNeighborCount(int _column, int _row)
 		for (int j = (_column  - 1); j < (_column + 2); j++)
 		{
 			if (j < 0 || j >= _GridSize)
-			{
+			{  
 				continue;
 			}
 			if ((j == _column) && (i == _row))
