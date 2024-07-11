@@ -99,6 +99,7 @@ void MainWindow::OnNextButtonClick(wxCommandEvent& event)
 
 void MainWindow::OnTrashButtonClick(wxCommandEvent& event)
 {
+	ClearBoard();
 }
 
 int MainWindow::LivingNeighborCount(int _column, int _row)
@@ -201,6 +202,21 @@ void MainWindow::NextGeneration()
 	UpdateStatusBar();
 	Refresh();
 
+}
+
+void MainWindow::ClearBoard()
+{
+	for (int i = 0; i < _gameBoard.size(); i++)
+	{
+		for (int j = 0; j < _gameBoard.size(); j++)
+		{
+			_gameBoard[j][i] = false;
+		}
+	}
+	_livingCellCount = 0;
+	_generationCount = 0;
+	UpdateStatusBar();
+	Refresh();
 }
 
 

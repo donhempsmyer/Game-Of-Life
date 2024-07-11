@@ -24,6 +24,7 @@ public:
 
 	int LivingNeighborCount(int _row, int _column);
 	void NextGeneration();
+	void ClearBoard();
 
 
 	wxDECLARE_EVENT_TABLE();
