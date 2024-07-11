@@ -23,6 +23,7 @@ public:
 	void OnTrashButtonClick(wxCommandEvent& event);
 
 	int LivingNeighborCount(int _row, int _column);
+	void NextGeneration();
 
 
 	wxDECLARE_EVENT_TABLE();
@@ -32,6 +33,7 @@ private:
 	DrawingPanel* _drawPanel = nullptr;
 	wxBoxSizer* _sizer = nullptr;
 	std::vector<std::vector<bool>> _gameBoard;
+	std::vector<std::vector<bool>> _sandBox;
 	int _generationCount = 0;
 	int _livingCellCount = 0;
 	

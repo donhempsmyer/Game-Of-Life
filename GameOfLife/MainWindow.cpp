@@ -94,6 +94,7 @@ void MainWindow::OnPauseButtonClick(wxCommandEvent& event)
 
 void MainWindow::OnNextButtonClick(wxCommandEvent& event)
 {
+	NextGeneration();
 }
 
 void MainWindow::OnTrashButtonClick(wxCommandEvent& event)
@@ -104,21 +105,102 @@ int MainWindow::LivingNeighborCount(int _column, int _row)
 {
 	int livingCount = 0;
 
-	for (int i = (_column - 1); i > 0 && i < (_column + 2) && i < _GridSize; i++)
+	for (int i = (_row - 1); (i < (_row + 2)); i++)
 	{
-		for (int j = (_row  - 1); j > 0 && j < (_row + 2) && j < _GridSize; j++)
+		if (i < 0 || i >= _GridSize)
 		{
-			if (i == _column && j == _row)
+			continue;
+		}
+		for (int j = (_column  - 1); j < (_column + 2); j++)
+		{
+			if (j < 0 || j >= _GridSize)
 			{
 				continue;
 			}
-			if (_gameBoard[i][j] == true)
+			if ((j == _column) && (i == _row))
+			{
+				continue;
+			}
+			if (_gameBoard[j][i] == true)
 			{
 				livingCount++;
 			}
 		}
+		
 	}
 	return livingCount;
+}
+
+void MainWindow::NextGeneration()
+{
+	_sandBox = {};
+	_sandBox.resize(_GridSize);
+
+	for (int ndx = 0; ndx < _sandBox.size(); ndx++)
+	{
+		_sandBox[ndx].resize(_GridSize);
+	}
+
+	_sandBox = _gameBoard;
+
+	for (int rows = 0; rows < _GridSize; rows++)
+	{
+		for (int columns = 0; columns < _GridSize; columns++)
+		{
+			int neighborCount = LivingNeighborCount(columns, rows);
+			
+			if ( _gameBoard[columns][rows] == true && ((2 == neighborCount) || (neighborCount == 3)))
+			{
+				continue;
+			}
+			else if ((_gameBoard[columns][rows] == true) && (neighborCount < 2))
+			{
+				_sandBox[columns][rows] = false;
+				
+			}
+			else if ((_gameBoard[columns][rows] == true) && (neighborCount > 3))
+			{
+				_sandBox[columns][rows] = false;
+
+			}
+
+			else if ((_gameBoard[columns][rows] == false) && (neighborCount == 3))
+			{
+				_sandBox[columns][rows] = true;
+			}
+			else 
+			{ 
+				continue;
+			}
+		}
+	}
+
+	_livingCellCount = 0;
+
+	for (int rows = 0; rows < _gameBoard.size(); rows++)
+	{
+		for (int columns = 0; columns < _gameBoard.size(); columns++)
+		{
+			if (_sandBox[columns][rows] == true)
+			{
+				_livingCellCount++;
+			}
+		}
+	}
+
+	for (int i = 0; i < _sandBox.size(); i++)
+	{
+		for (int j = 0; j < _sandBox.size(); j++)
+		{
+			swap(_gameBoard[j][i], _sandBox[j][i]);
+
+		}
+	}
+
+	_generationCount++;
+	UpdateStatusBar();
+	Refresh();
+
 }
 
 
