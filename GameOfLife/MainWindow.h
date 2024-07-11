@@ -10,10 +10,14 @@ public:
 	static int const _GridSize = 15;
 	wxStatusBar* _windowStatusBar = nullptr;
 	wxToolBar* _windowToolBar = nullptr;
+	wxTimer* _timer = nullptr;
+
 
 	MainWindow();
 	~MainWindow();
 	void OnSizeChanged(wxSizeEvent& event);
+	void OnTimerStart(wxTimerEvent& event);
+
 	void InitializeGrid();
 	void UpdateStatusBar();
 
@@ -21,6 +25,7 @@ public:
 	void OnPauseButtonClick(wxCommandEvent& event);
 	void OnNextButtonClick(wxCommandEvent& event);
 	void OnTrashButtonClick(wxCommandEvent& event);
+
 
 	int LivingNeighborCount(int _row, int _column);
 	void NextGeneration();
@@ -37,6 +42,7 @@ private:
 	std::vector<std::vector<bool>> _sandBox;
 	int _generationCount = 0;
 	int _livingCellCount = 0;
+	int _msFireRate = 50;
 	
 };
 

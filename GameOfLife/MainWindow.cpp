@@ -9,6 +9,7 @@
 #define TOOLBAR_PAUSE_ICON 10002
 #define TOOLBAR_NEXT_ICON 10003
 #define TOOLBAR_TRASH_ICON 10004
+#define TIMER_ID 10005;
 
 
 wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
@@ -17,6 +18,7 @@ EVT_MENU(TOOLBAR_PLAY_ICON, MainWindow::OnPlayButtonClick)
 EVT_MENU(TOOLBAR_PAUSE_ICON, MainWindow::OnPauseButtonClick)
 EVT_MENU(TOOLBAR_NEXT_ICON, MainWindow::OnNextButtonClick)
 EVT_MENU(TOOLBAR_TRASH_ICON, MainWindow::OnTrashButtonClick)
+EVT_TIMER(10005, MainWindow::OnTimerStart)
 
 EVT_SIZE(MainWindow::OnSizeChanged)
 
@@ -26,6 +28,7 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 {
 	_windowStatusBar = CreateStatusBar(3);
 	UpdateStatusBar();
+	_timer = new wxTimer(this, 10005);
 
 	wxBitmap playIcon(play_xpm);
 	wxBitmap pauseIcon(pause_xpm);
@@ -65,6 +68,11 @@ void MainWindow::OnSizeChanged(wxSizeEvent& event)
 	}
 }
 
+void MainWindow::OnTimerStart(wxTimerEvent& event)
+{
+	NextGeneration();
+}
+
 void MainWindow::InitializeGrid()
 {
 	_drawPanel->SetGridSize();
@@ -85,11 +93,12 @@ void MainWindow::UpdateStatusBar()
 
 void MainWindow::OnPlayButtonClick(wxCommandEvent& event)
 {
-
+	_timer->Start(_msFireRate);
 }
 
 void MainWindow::OnPauseButtonClick(wxCommandEvent& event)
 {
+	_timer->Stop();
 }
 
 void MainWindow::OnNextButtonClick(wxCommandEvent& event)
