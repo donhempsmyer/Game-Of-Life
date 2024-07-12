@@ -4,7 +4,8 @@
 #include "wx/dcbuffer.h"
 #include "MainWindow.h"
 
-DrawingPanel::DrawingPanel(wxFrame* parent, wxSize size, std::vector < std::vector<bool>>& _gameBoard) : wxPanel(parent, wxID_ANY, wxPoint(0, 0), size), rGameBoard(_gameBoard)
+DrawingPanel::DrawingPanel(wxFrame* parent, wxSize size, std::vector < std::vector<bool>>& _gameBoard, settingsStruct& _gameSettings) 
+	: wxPanel(parent, wxID_ANY, wxPoint(0, 0), size), rGameBoard(_gameBoard), ptrGameSettings(&_gameSettings)
 {
 	this->SetBackgroundStyle(wxBG_STYLE_PAINT);
 	this->Bind(wxEVT_PAINT, &DrawingPanel::OnPaint, this);
@@ -18,11 +19,11 @@ DrawingPanel::~DrawingPanel()
 {
 }
 
-void DrawingPanel::SetGridSize()
+/*void DrawingPanel::SetGridSize()
 {
 	mGridSize = MainWindow::_GridSize;
 }
-
+*/
 void DrawingPanel::OnMouseUp(wxMouseEvent& event)
 {
 	_point.x = event.GetX();
@@ -31,8 +32,8 @@ void DrawingPanel::OnMouseUp(wxMouseEvent& event)
 	int panelHeight;
 	GetClientSize(&panelWidth, &panelHeight);
 
-	mCellWidth = panelWidth / mGridSize;
-	mCellHeight = panelHeight / mGridSize;
+	mCellWidth = panelWidth / ptrGameSettings->gridSize;
+	mCellHeight = panelHeight / ptrGameSettings->gridSize;
 
 	int xNDX = _point.x / mCellWidth;
 	int yNDX = _point.y / mCellHeight;
@@ -62,16 +63,16 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 	int panelHeight;
 	GetClientSize(&panelWidth, &panelHeight);
 
-	SetGridSize();
+	//SetGridSize();
 
-	mCellWidth = panelWidth / mGridSize;
-	mCellHeight = panelHeight / mGridSize;
+	mCellWidth = panelWidth / ptrGameSettings->gridSize;
+	mCellHeight = panelHeight / ptrGameSettings->gridSize;
 	int xColumnStart = 0;
 	int yColumnStart = 0;
 
-	for (int rowNum = 0; rowNum < mGridSize; rowNum++)
+	for (int rowNum = 0; rowNum < ptrGameSettings->gridSize; rowNum++)
 	{
-		for (int columnNum = 0; columnNum < mGridSize; columnNum++)
+		for (int columnNum = 0; columnNum < ptrGameSettings->gridSize; columnNum++)
 		{
 			if (rGameBoard[columnNum][rowNum] == true)
 			{

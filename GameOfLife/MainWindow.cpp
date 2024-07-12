@@ -43,7 +43,7 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 
 	_windowToolBar->Realize();
 
-	_drawPanel = new DrawingPanel(this, wxSize(100,100), _gameBoard);
+	_drawPanel = new DrawingPanel(this, wxSize(100,100), _gameBoard, _gameSettings);
 
 
 	_sizer = new wxBoxSizer(wxVERTICAL);
@@ -75,12 +75,12 @@ void MainWindow::OnTimerStart(wxTimerEvent& event)
 
 void MainWindow::InitializeGrid()
 {
-	_drawPanel->SetGridSize();
-	_gameBoard.resize(_GridSize);
+	//_drawPanel->SetGridSize();
+	_gameBoard.resize(_gameSettings.gridSize);
 
 	for (int ndx = 0; ndx < _gameBoard.size(); ndx++)
 	{
-		_gameBoard[ndx].resize(_GridSize);
+		_gameBoard[ndx].resize(_gameSettings.gridSize);
 	}
 }
 
@@ -88,7 +88,6 @@ void MainWindow::UpdateStatusBar()
 {	
 	SetStatusText("Generations: " + std::to_string(_generationCount), 1);
 	SetStatusText("Living Cells: " + std::to_string(_livingCellCount), 2);
-	
 }
 
 void MainWindow::OnPlayButtonClick(wxCommandEvent& event)
@@ -117,13 +116,13 @@ int MainWindow::LivingNeighborCount(int _column, int _row)
 
 	for (int i = (_row - 1); (i < (_row + 2)); i++)
 	{
-		if (i < 0 || i >= _GridSize)
+		if (i < 0 || i >= _gameSettings.gridSize)
 		{
 			continue;
 		}
 		for (int j = (_column  - 1); j < (_column + 2); j++)
 		{
-			if (j < 0 || j >= _GridSize)
+			if (j < 0 || j >= _gameSettings.gridSize)
 			{  
 				continue;
 			}
@@ -144,18 +143,18 @@ int MainWindow::LivingNeighborCount(int _column, int _row)
 void MainWindow::NextGeneration()
 {
 	_sandBox = {};
-	_sandBox.resize(_GridSize);
+	_sandBox.resize(_gameSettings.gridSize);
 
 	for (int ndx = 0; ndx < _sandBox.size(); ndx++)
 	{
-		_sandBox[ndx].resize(_GridSize);
+		_sandBox[ndx].resize(_gameSettings.gridSize);
 	}
 
 	_sandBox = _gameBoard;
 
-	for (int rows = 0; rows < _GridSize; rows++)
+	for (int rows = 0; rows < _gameSettings.gridSize; rows++)
 	{
-		for (int columns = 0; columns < _GridSize; columns++)
+		for (int columns = 0; columns < _gameSettings.gridSize; columns++)
 		{
 			int neighborCount = LivingNeighborCount(columns, rows);
 			

@@ -1,5 +1,6 @@
 #include "wx/wx.h"
 #include "DrawingPanel.h"
+#include "Settings.h"
 
 #pragma once
 
@@ -7,10 +8,10 @@ class MainWindow :  public wxFrame
 {
 public:
 
-	static int const _GridSize = 15;
 	wxStatusBar* _windowStatusBar = nullptr;
 	wxToolBar* _windowToolBar = nullptr;
 	wxTimer* _timer = nullptr;
+	settingsStruct _gameSettings;
 
 
 	MainWindow();
