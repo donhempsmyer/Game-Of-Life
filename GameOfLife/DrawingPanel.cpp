@@ -19,11 +19,15 @@ DrawingPanel::~DrawingPanel()
 {
 }
 
-/*void DrawingPanel::SetGridSize()
+void DrawingPanel::SetGridSize()
 {
-	mGridSize = MainWindow::_GridSize;
+	rGameBoard.resize(ptrGameSettings->gridSize);
+	for (int ndx = 0; ndx < rGameBoard.size(); ndx++)
+	{
+		rGameBoard[ndx].resize(ptrGameSettings->gridSize);
+	}
 }
-*/
+
 void DrawingPanel::OnMouseUp(wxMouseEvent& event)
 {
 	_point.x = event.GetX();
@@ -63,7 +67,7 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 	int panelHeight;
 	GetClientSize(&panelWidth, &panelHeight);
 
-	//SetGridSize();
+	SetGridSize();
 
 	mCellWidth = panelWidth / ptrGameSettings->gridSize;
 	mCellHeight = panelHeight / ptrGameSettings->gridSize;
@@ -76,11 +80,11 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 		{
 			if (rGameBoard[columnNum][rowNum] == true)
 			{
-				drawSurface->SetBrush(*wxLIGHT_GREY);
+				drawSurface->SetBrush(ptrGameSettings->GetLivingColor());
 			}
 			else if (rGameBoard[columnNum][rowNum] == false)
 			{
-				drawSurface->SetBrush(*wxWHITE);
+				drawSurface->SetBrush(ptrGameSettings->GetDeadColor());
 			}
 			drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
 			xColumnStart = xColumnStart + mCellWidth;

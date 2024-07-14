@@ -20,7 +20,16 @@ struct settingsStruct
 	unsigned int deadBlue = 255;
 	unsigned int deadGreen = 255;
 	unsigned int deadAlpha = 255;
+	
+	void SetGridSize(int _gridSize)
+	{
+		gridSize = _gridSize;
+	}
 
+	int GetGridSize()
+	{
+		return gridSize;
+	}
 
 	void SetLivingColor(wxColor color)
 	{

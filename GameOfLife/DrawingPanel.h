@@ -13,7 +13,7 @@ public:
 	DrawingPanel(wxFrame* parent, wxSize size, std::vector < std::vector<bool>>& _gameBoard, settingsStruct& _gameSettings);
 	~DrawingPanel();
 	void OnPaint(wxPaintEvent& paintEvent);
-	//void SetGridSize();
+	void SetGridSize();
 	void OnMouseUp(wxMouseEvent& event);
 
 

@@ -4,12 +4,13 @@
 #include "pause.xpm"
 #include "next.xpm"
 #include "trash.xpm"
+#include "SettingsDialog.h"
 
 #define TOOLBAR_PLAY_ICON 10001
 #define TOOLBAR_PAUSE_ICON 10002
 #define TOOLBAR_NEXT_ICON 10003
 #define TOOLBAR_TRASH_ICON 10004
-#define TIMER_ID 10005;
+#define TIMER_ID 10005
 
 
 wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
@@ -75,7 +76,7 @@ void MainWindow::OnTimerStart(wxTimerEvent& event)
 
 void MainWindow::InitializeGrid()
 {
-	//_drawPanel->SetGridSize();
+	_drawPanel->SetGridSize();
 	_gameBoard.resize(_gameSettings.gridSize);
 
 	for (int ndx = 0; ndx < _gameBoard.size(); ndx++)
@@ -107,6 +108,10 @@ void MainWindow::OnNextButtonClick(wxCommandEvent& event)
 
 void MainWindow::OnTrashButtonClick(wxCommandEvent& event)
 {
+	SettingsDialog* dialog = new SettingsDialog(this, _gameSettings);
+	dialog->ShowModal();
+
+
 	ClearBoard();
 }
 
