@@ -1,3 +1,5 @@
+#include <fstream>
+
 #include "wx/wx.h"
 #include "DrawingPanel.h"
 #pragma once
@@ -59,6 +61,18 @@ struct settingsStruct
 		return color;
 	}
 
+	void SaveData()
+	{
+		std::ofstream file("settings.bin", std::ios::out | std::ios::binary);
+		file.write((char*)this, sizeof(settingsStruct));
+		file.close();
+	}
+	void LoadData()
+	{
+		std::ifstream file("settings.bin", std::ios::binary | std::ios::in);
+		file.read((char*)this, sizeof(settingsStruct));
+		file.close();
+	}
 
 
 };

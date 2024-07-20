@@ -14,6 +14,11 @@ public:
 	settingsStruct _gameSettings;
 	wxMenuBar* _menu = nullptr;
 	wxMenu* _fileMenu = nullptr;
+	wxMenu* _viewMenu = nullptr;
+	wxMenuItem* _finite = nullptr;
+	wxMenuItem* _toroidal = nullptr;
+
+	
 
 	MainWindow();
 	~MainWindow();
@@ -35,6 +40,8 @@ public:
 
 	void OnSettingsClick(wxCommandEvent& event);
 
+	void OnFiniteClick(wxCommandEvent& event);
+	void OnToroidalClick(wxCommandEvent& event);
 
 	wxDECLARE_EVENT_TABLE();
 
@@ -47,6 +54,7 @@ private:
 	int _generationCount = 0;
 	int _livingCellCount = 0;
 	int _msFireRate = 50;
+	bool _isFinite = true;
 	
 };
 

@@ -21,6 +21,9 @@ EVT_MENU(TOOLBAR_NEXT_ICON, MainWindow::OnNextButtonClick)
 EVT_MENU(TOOLBAR_TRASH_ICON, MainWindow::OnTrashButtonClick)
 EVT_TIMER(10005, MainWindow::OnTimerStart)
 EVT_MENU(30001, MainWindow::OnSettingsClick)
+EVT_MENU(30003, MainWindow::OnFiniteClick)
+EVT_MENU(30004, MainWindow::OnToroidalClick)
+
 
 
 EVT_SIZE(MainWindow::OnSizeChanged)
@@ -48,11 +51,24 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 
 	wxMenuBar* _menu = new wxMenuBar();
 	SetMenuBar(_menu);
+
 	wxMenu* _fileMenu = new wxMenu();
 	_fileMenu->Append(wxID_OPEN);
 	_fileMenu->Append(wxID_SAVE);
 	_fileMenu->Append(30001, "Settings");
 	_menu->Append(_fileMenu, "File");
+
+	wxMenu* _viewMenu = new wxMenu();
+	_finite = new wxMenuItem(_viewMenu, 30003, "Finite", "", wxITEM_CHECK);
+	_finite->SetCheckable(true);
+	_viewMenu->Append(_finite);
+	_toroidal = new wxMenuItem(_viewMenu, 30004, "Toroidal", "", wxITEM_CHECK);
+	_toroidal->SetCheckable(true);
+	_viewMenu->Append(_toroidal);
+	_finite->Check(true);
+	_toroidal->Check(true);
+	_menu->Append(_viewMenu, "View");
+
 
 	_drawPanel = new DrawingPanel(this, wxSize(100,100), _gameBoard, _gameSettings);
 
@@ -61,6 +77,9 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 	_sizer->Add(_drawPanel, 1, wxEXPAND | wxALL);
 	Bind(wxEVT_SIZE, &MainWindow::OnSizeChanged, this);
 	SetSizer(_sizer);
+
+	_gameSettings.LoadData();
+
 	InitializeGrid();
 	this->Layout();
 }
@@ -246,8 +265,21 @@ void MainWindow::OnSettingsClick(wxCommandEvent& event)
 	{
 		InitializeGrid();
 		_drawPanel->Refresh();
+		_gameSettings.SaveData();
 	}
 
+}
+
+void MainWindow::OnFiniteClick(wxCommandEvent& event)
+{
+	_isFinite = true;
+	event.Skip();
+}
+
+void MainWindow::OnToroidalClick(wxCommandEvent& event)
+{
+	_isFinite = false;
+	event.Skip();
 }
 
 
