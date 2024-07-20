@@ -12,7 +12,8 @@ public:
 	wxToolBar* _windowToolBar = nullptr;
 	wxTimer* _timer = nullptr;
 	settingsStruct _gameSettings;
-
+	wxMenuBar* _menu = nullptr;
+	wxMenu* _fileMenu = nullptr;
 
 	MainWindow();
 	~MainWindow();
@@ -31,6 +32,8 @@ public:
 	int LivingNeighborCount(int _row, int _column);
 	void NextGeneration();
 	void ClearBoard();
+
+	void OnSettingsClick(wxCommandEvent& event);
 
 
 	wxDECLARE_EVENT_TABLE();

@@ -20,6 +20,8 @@ EVT_MENU(TOOLBAR_PAUSE_ICON, MainWindow::OnPauseButtonClick)
 EVT_MENU(TOOLBAR_NEXT_ICON, MainWindow::OnNextButtonClick)
 EVT_MENU(TOOLBAR_TRASH_ICON, MainWindow::OnTrashButtonClick)
 EVT_TIMER(10005, MainWindow::OnTimerStart)
+EVT_MENU(30001, MainWindow::OnSettingsClick)
+
 
 EVT_SIZE(MainWindow::OnSizeChanged)
 
@@ -43,6 +45,14 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 	_windowToolBar->AddTool(10004, "Trash", trashIcon);
 
 	_windowToolBar->Realize();
+
+	wxMenuBar* _menu = new wxMenuBar();
+	SetMenuBar(_menu);
+	wxMenu* _fileMenu = new wxMenu();
+	_fileMenu->Append(wxID_OPEN);
+	_fileMenu->Append(wxID_SAVE);
+	_fileMenu->Append(30001, "Settings");
+	_menu->Append(_fileMenu, "File");
 
 	_drawPanel = new DrawingPanel(this, wxSize(100,100), _gameBoard, _gameSettings);
 
@@ -108,10 +118,6 @@ void MainWindow::OnNextButtonClick(wxCommandEvent& event)
 
 void MainWindow::OnTrashButtonClick(wxCommandEvent& event)
 {
-	SettingsDialog* dialog = new SettingsDialog(this, _gameSettings);
-	dialog->ShowModal();
-
-
 	ClearBoard();
 }
 
@@ -230,6 +236,18 @@ void MainWindow::ClearBoard()
 	_generationCount = 0;
 	UpdateStatusBar();
 	Refresh();
+}
+
+void MainWindow::OnSettingsClick(wxCommandEvent& event)
+{
+	SettingsDialog* dialog = new SettingsDialog(this, _gameSettings);
+
+	if ((dialog->ShowModal()) == 20001)
+	{
+		InitializeGrid();
+		_drawPanel->Refresh();
+	}
+
 }
 
 

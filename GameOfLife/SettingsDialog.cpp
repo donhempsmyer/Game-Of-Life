@@ -1,4 +1,5 @@
 #include "SettingsDialog.h"
+#include "MainWindow.h"
 
 
 #define wxID_OK 20001
