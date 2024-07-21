@@ -15,9 +15,12 @@ public:
 	wxMenuBar* _menu = nullptr;
 	wxMenu* _fileMenu = nullptr;
 	wxMenu* _viewMenu = nullptr;
+	wxMenu* _optionMenu = nullptr;
 	wxMenuItem* _finite = nullptr;
 	wxMenuItem* _toroidal = nullptr;
 	wxMenuItem* _showNeighborCount = nullptr;
+	wxMenuItem* _randomize = nullptr;
+	wxMenuItem* _withSeedRandomize = nullptr;
 
 	
 
@@ -44,8 +47,13 @@ public:
 	void OnFiniteClick(wxCommandEvent& event);
 	void OnToroidalClick(wxCommandEvent& event);
 	void OnShowNeighborClick(wxCommandEvent& event);
+	void OnRandomizeClick(wxCommandEvent& event);
+	void OnSeededRandomClick(wxCommandEvent& event);
 
 	void RefreshMenuItems();
+
+	void PopulateMatrix();
+	void PopulateSeededMatrix();
 
 
 	wxDECLARE_EVENT_TABLE();
@@ -60,6 +68,7 @@ private:
 	int _livingCellCount = 0;
 	int _msFireRate = 50;
 	std::vector<std::vector<int>> _neighborCountVector;
+	std::vector<std::vector<bool>> _randomMatrix;
 	
 };
 

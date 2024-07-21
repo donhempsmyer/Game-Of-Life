@@ -11,8 +11,10 @@ struct settingsStruct
 
 	int gridSize = 15;
 	int msInterval = 50;
+	int userSeed = 0;
 	bool isFinite = true;
 	bool showNeighbors = false;
+	bool isSeeded = true;
 
 	unsigned int livingRed = 128;
 	unsigned int livingBlue = 128;

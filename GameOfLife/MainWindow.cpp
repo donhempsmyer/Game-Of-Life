@@ -5,6 +5,7 @@
 #include "next.xpm"
 #include "trash.xpm"
 #include "SettingsDialog.h"
+#include "wx/numdlg.h"
 
 #define TOOLBAR_PLAY_ICON 10001
 #define TOOLBAR_PAUSE_ICON 10002
@@ -24,6 +25,8 @@ EVT_MENU(30001, MainWindow::OnSettingsClick)
 EVT_MENU(30003, MainWindow::OnFiniteClick)
 EVT_MENU(30004, MainWindow::OnToroidalClick)
 EVT_MENU(30005, MainWindow::OnShowNeighborClick)
+EVT_MENU(30006, MainWindow::OnRandomizeClick)
+EVT_MENU(30007, MainWindow::OnSeededRandomClick)
 
 
 EVT_SIZE(MainWindow::OnSizeChanged)
@@ -59,17 +62,25 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 	_menu->Append(_fileMenu, "File");
 
 	wxMenu* _viewMenu = new wxMenu();
+	wxMenu* _optionMenu = new wxMenu();
 	_finite = new wxMenuItem(_viewMenu, 30003, "Finite", "", wxITEM_CHECK);
 	_finite->SetCheckable(true);
 	_viewMenu->Append(_finite);
 	_toroidal = new wxMenuItem(_viewMenu, 30004, "Toroidal", "", wxITEM_CHECK);
 	_toroidal->SetCheckable(true);
 	_viewMenu->Append(_toroidal);
-	_showNeighborCount = new wxMenuItem(_viewMenu, 30005, "Show Neighbor Count", "", wxITEM_CHECK);
+	_showNeighborCount = new wxMenuItem(_optionMenu, 30005, "Show Neighbor Count", "", wxITEM_CHECK);
 	_showNeighborCount->SetCheckable(true);
-	_viewMenu->Append(_showNeighborCount);
+	_optionMenu->Append(_showNeighborCount);
+	_randomize = new wxMenuItem(_optionMenu, 30006, "Randomize Board", "", wxITEM_CHECK);
+	_randomize->SetCheckable(true);
+	_optionMenu->Append(_randomize);
+	_withSeedRandomize = new wxMenuItem(_optionMenu, 30007, "Randomize Board With Seed", "", wxITEM_CHECK);
+	_withSeedRandomize->SetCheckable(true);
+	_optionMenu->Append(_withSeedRandomize);
 
 	_menu->Append(_viewMenu, "View");
+	_menu->Append(_optionMenu, "Options");
 
 
 	_drawPanel = new DrawingPanel(this, wxSize(100,100), _gameBoard, _gameSettings, _neighborCountVector);
@@ -314,12 +325,83 @@ void MainWindow::OnShowNeighborClick(wxCommandEvent& event)
 	event.Skip();
 }
 
+void MainWindow::OnRandomizeClick(wxCommandEvent& event)
+{
+	_randomMatrix.resize(_gameSettings.GetGridSize());
+	for (int i = 0; i < _randomMatrix.size(); i++)
+	{
+		_randomMatrix[i].resize(_gameSettings.GetGridSize());
+	}
+
+	PopulateMatrix();
+}
+
+void MainWindow::OnSeededRandomClick(wxCommandEvent& event)
+{
+	_randomMatrix.resize(_gameSettings.GetGridSize());
+	for (int i = 0; i < _randomMatrix.size(); i++)
+	{
+		_randomMatrix[i].resize(_gameSettings.GetGridSize());
+	}
+
+	PopulateSeededMatrix();
+}
+
 void MainWindow::RefreshMenuItems()
 {
 
 	_finite->Check(_gameSettings.isFinite);
 	_toroidal->Check(!_gameSettings.isFinite);
+	_withSeedRandomize->Check(_gameSettings.isSeeded);
+	_randomize->Check(!_gameSettings.isSeeded);
 	_gameSettings.SaveData();
+}
+
+void MainWindow::PopulateMatrix()
+{
+	srand(time(NULL));
+	
+	for (int i = 0; i < _randomMatrix.size(); i++)
+	{
+		for (int j = 0; j < _randomMatrix[i].size(); j++)
+		{
+			int num = rand();
+			if (num % 2 == 0)
+			{
+				_randomMatrix[i][j] = true;
+			}
+			else 
+			{
+				_randomMatrix[i][j] = false;
+			}
+			_gameBoard[i][j] = _randomMatrix[i][j];
+
+		}
+	}
+}
+
+void MainWindow::PopulateSeededMatrix()
+{
+	_gameSettings.userSeed = wxGetNumberFromUser("Enter a number to seed the board:", "", "Seed Value", _gameSettings.userSeed, 0, 500, this, wxPoint(20,20));
+	srand(_gameSettings.userSeed);
+
+	for (int i = 0; i < _randomMatrix.size(); i++)
+	{
+		for (int j = 0; j < _randomMatrix[i].size(); j++)
+		{
+			int num = rand();
+			if (num % 2 == 0)
+			{
+				_randomMatrix[i][j] = true;
+			}
+			else
+			{
+				_randomMatrix[i][j] = false;
+			}
+			_gameBoard[i][j] = _randomMatrix[i][j];
+		}
+	}
+
 }
 
 
