@@ -23,7 +23,7 @@ EVT_TIMER(10005, MainWindow::OnTimerStart)
 EVT_MENU(30001, MainWindow::OnSettingsClick)
 EVT_MENU(30003, MainWindow::OnFiniteClick)
 EVT_MENU(30004, MainWindow::OnToroidalClick)
-
+EVT_MENU(30005, MainWindow::OnShowNeighborClick)
 
 
 EVT_SIZE(MainWindow::OnSizeChanged)
@@ -65,12 +65,14 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 	_toroidal = new wxMenuItem(_viewMenu, 30004, "Toroidal", "", wxITEM_CHECK);
 	_toroidal->SetCheckable(true);
 	_viewMenu->Append(_toroidal);
-	_finite->Check(true);
-	_toroidal->Check(true);
+	_showNeighborCount = new wxMenuItem(_viewMenu, 30005, "Show Neighbor Count", "", wxITEM_CHECK);
+	_showNeighborCount->SetCheckable(true);
+	_viewMenu->Append(_showNeighborCount);
+
 	_menu->Append(_viewMenu, "View");
 
 
-	_drawPanel = new DrawingPanel(this, wxSize(100,100), _gameBoard, _gameSettings);
+	_drawPanel = new DrawingPanel(this, wxSize(100,100), _gameBoard, _gameSettings, _neighborCountVector);
 
 
 	_sizer = new wxBoxSizer(wxVERTICAL);
@@ -82,6 +84,7 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 
 	InitializeGrid();
 	this->Layout();
+	RefreshMenuItems();
 }
 
 MainWindow::~MainWindow()
@@ -112,6 +115,12 @@ void MainWindow::InitializeGrid()
 	{
 		_gameBoard[ndx].resize(_gameSettings.gridSize);
 	}
+
+	_neighborCountVector.resize(_gameSettings.GetGridSize());
+	for (int i = 0; i < _neighborCountVector.size(); i++)
+	{
+		_neighborCountVector[i].resize(_gameSettings.GetGridSize());
+	}	
 }
 
 void MainWindow::UpdateStatusBar()
@@ -172,12 +181,19 @@ int MainWindow::LivingNeighborCount(int _column, int _row)
 
 void MainWindow::NextGeneration()
 {
+	_neighborCountVector = {};
 	_sandBox = {};
 	_sandBox.resize(_gameSettings.gridSize);
 
 	for (int ndx = 0; ndx < _sandBox.size(); ndx++)
 	{
 		_sandBox[ndx].resize(_gameSettings.gridSize);
+	}
+
+	_neighborCountVector.resize(_gameSettings.GetGridSize());
+	for (int i = 0; i < _neighborCountVector.size(); i++)
+	{
+		_neighborCountVector[i].resize(_gameSettings.GetGridSize());
 	}
 
 	_sandBox = _gameBoard;
@@ -187,6 +203,7 @@ void MainWindow::NextGeneration()
 		for (int columns = 0; columns < _gameSettings.gridSize; columns++)
 		{
 			int neighborCount = LivingNeighborCount(columns, rows);
+			_neighborCountVector[columns][rows] = LivingNeighborCount(columns, rows);
 			
 			if ( _gameBoard[columns][rows] == true && ((2 == neighborCount) || (neighborCount == 3)))
 			{
@@ -272,14 +289,37 @@ void MainWindow::OnSettingsClick(wxCommandEvent& event)
 
 void MainWindow::OnFiniteClick(wxCommandEvent& event)
 {
-	_isFinite = true;
+	_gameSettings.isFinite = true;
+	RefreshMenuItems();
 	event.Skip();
 }
 
 void MainWindow::OnToroidalClick(wxCommandEvent& event)
 {
-	_isFinite = false;
+	_gameSettings.isFinite = false;
+	RefreshMenuItems();
 	event.Skip();
+}
+
+void MainWindow::OnShowNeighborClick(wxCommandEvent& event)
+{
+	_neighborCountVector.resize(_gameSettings.GetGridSize());
+	for (int i = 0; i < _neighborCountVector.size(); i++)
+	{
+		_neighborCountVector[i].resize(_gameSettings.GetGridSize());
+	}
+
+
+	RefreshMenuItems();
+	event.Skip();
+}
+
+void MainWindow::RefreshMenuItems()
+{
+
+	_finite->Check(_gameSettings.isFinite);
+	_toroidal->Check(!_gameSettings.isFinite);
+	_gameSettings.SaveData();
 }
 
 

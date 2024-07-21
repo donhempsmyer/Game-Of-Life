@@ -4,8 +4,9 @@
 #include "wx/dcbuffer.h"
 #include "MainWindow.h"
 
-DrawingPanel::DrawingPanel(wxFrame* parent, wxSize size, std::vector < std::vector<bool>>& _gameBoard, settingsStruct& _gameSettings) 
-	: wxPanel(parent, wxID_ANY, wxPoint(0, 0), size), rGameBoard(_gameBoard), ptrGameSettings(&_gameSettings)
+DrawingPanel::DrawingPanel(wxFrame* parent, wxSize size, std::vector < std::vector<bool>>& _gameBoard, 
+	settingsStruct& _gameSettings, std::vector<std::vector<int>>& _neighborCountVector) 
+	: wxPanel(parent, wxID_ANY, wxPoint(0, 0), size), rGameBoard(_gameBoard), ptrGameSettings(&_gameSettings), rNeighborCountVect(_neighborCountVector)
 {
 	this->SetBackgroundStyle(wxBG_STYLE_PAINT);
 	this->Bind(wxEVT_PAINT, &DrawingPanel::OnPaint, this);
@@ -51,6 +52,8 @@ void DrawingPanel::OnMouseUp(wxMouseEvent& event)
 		rGameBoard[xNDX][yNDX] = true;
 	}
 
+
+
 	Refresh();
 }
 
@@ -74,6 +77,10 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 	int xColumnStart = 0;
 	int yColumnStart = 0;
 
+	int neighborPosX = 0;
+	int neighborPosY = 0;
+	drawSurface->SetFont(wxFontInfo(16), *wxRED);
+	
 	for (int rowNum = 0; rowNum < ptrGameSettings->gridSize; rowNum++)
 	{
 		for (int columnNum = 0; columnNum < ptrGameSettings->gridSize; columnNum++)
@@ -87,6 +94,12 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 				drawSurface->SetBrush(ptrGameSettings->GetDeadColor());
 			}
 			drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
+			wxString displayNeighbors = std::to_string(rNeighborCountVect[columnNum][rowNum]);
+			neighborPosX = (xColumnStart + (mCellWidth / 2.2));
+			neighborPosY = (yColumnStart + (mCellHeight / 3));
+			drawSurface->DrawText(displayNeighbors, neighborPosX, neighborPosY);
+
+
 			xColumnStart = xColumnStart + mCellWidth;
 		}
 		yColumnStart = yColumnStart + mCellHeight;

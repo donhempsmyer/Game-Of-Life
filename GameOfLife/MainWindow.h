@@ -17,6 +17,7 @@ public:
 	wxMenu* _viewMenu = nullptr;
 	wxMenuItem* _finite = nullptr;
 	wxMenuItem* _toroidal = nullptr;
+	wxMenuItem* _showNeighborCount = nullptr;
 
 	
 
@@ -42,6 +43,10 @@ public:
 
 	void OnFiniteClick(wxCommandEvent& event);
 	void OnToroidalClick(wxCommandEvent& event);
+	void OnShowNeighborClick(wxCommandEvent& event);
+
+	void RefreshMenuItems();
+
 
 	wxDECLARE_EVENT_TABLE();
 
@@ -54,7 +59,7 @@ private:
 	int _generationCount = 0;
 	int _livingCellCount = 0;
 	int _msFireRate = 50;
-	bool _isFinite = true;
+	std::vector<std::vector<int>> _neighborCountVector;
 	
 };
 
