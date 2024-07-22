@@ -35,6 +35,7 @@ EVT_MENU(30003, MainWindow::OnFiniteClick)
 EVT_MENU(30004, MainWindow::OnToroidalClick)
 EVT_MENU(30010, MainWindow::OnShowGridClick)
 EVT_MENU(30011, MainWindow::OnShowTenByTenClick)
+EVT_MENU(30012, MainWindow::OnShowHUDClick)
 EVT_MENU(30005, MainWindow::OnShowNeighborClick)
 EVT_MENU(30006, MainWindow::OnRandomizeClick)
 EVT_MENU(30007, MainWindow::OnSeededRandomClick)
@@ -91,6 +92,9 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 	_showTenByTen = new wxMenuItem(_viewMenu, 30011, "Show Thickened 10x10 Grid", "", wxITEM_CHECK);
 	_showTenByTen->SetCheckable(true);
 	_viewMenu->Append(_showTenByTen);
+	_showHUD = new wxMenuItem(_viewMenu, 30012, "Show HUD", "", wxITEM_CHECK);
+	_showHUD->SetCheckable(true);
+	_viewMenu->Append(_showHUD);
 	_showNeighborCount = new wxMenuItem(_optionMenu, 30005, "Show Neighbor Count", "", wxITEM_CHECK);
 	_showNeighborCount->SetCheckable(true);
 	_optionMenu->Append(_showNeighborCount);
@@ -158,8 +162,8 @@ void MainWindow::InitializeGrid()
 
 void MainWindow::UpdateStatusBar()
 {	
-	SetStatusText("Generations: " + std::to_string(_generationCount), 1);
-	SetStatusText("Living Cells: " + std::to_string(_livingCellCount), 2);
+	SetStatusText("Generations: " + std::to_string(_gameSettings.generationCount), 1);
+	SetStatusText("Living Cells: " + std::to_string(_gameSettings.livingCellCount), 2);
 }
 
 void MainWindow::OnPlayButtonClick(wxCommandEvent& event)
@@ -174,6 +178,7 @@ void MainWindow::OnPauseButtonClick(wxCommandEvent& event)
 
 void MainWindow::OnNextButtonClick(wxCommandEvent& event)
 {
+	_timer->Stop();
 	NextGeneration();
 }
 
@@ -343,7 +348,7 @@ void MainWindow::NextGeneration()
 		}
 	}
 
-	_livingCellCount = 0;
+	_gameSettings.livingCellCount = 0;
 
 	for (int rows = 0; rows < _gameBoard.size(); rows++)
 	{
@@ -351,7 +356,7 @@ void MainWindow::NextGeneration()
 		{
 			if (_sandBox[columns][rows] == true)
 			{
-				_livingCellCount++;
+				_gameSettings.livingCellCount++;
 			}
 		}
 	}
@@ -365,7 +370,7 @@ void MainWindow::NextGeneration()
 		}
 	}
 
-	_generationCount++;
+	_gameSettings.generationCount++;
 	UpdateStatusBar();
 	_drawPanel->Refresh();
 	Refresh();
@@ -391,8 +396,8 @@ void MainWindow::ClearBoard()
 		}
 	}
 
-	_livingCellCount = 0;
-	_generationCount = 0;
+	_gameSettings.livingCellCount = 0;
+	_gameSettings.generationCount = 0;
 	UpdateStatusBar();
 	_drawPanel->Refresh();
 }
@@ -715,6 +720,22 @@ void MainWindow::OnShowTenByTenClick(wxCommandEvent& event)
 	event.Skip();
 }
 
+void MainWindow::OnShowHUDClick(wxCommandEvent& event)
+{
+	if (_gameSettings.showHUD == false)
+	{
+		_gameSettings.showHUD = true;
+	}
+	else if (_gameSettings.showHUD == true)
+	{
+		_gameSettings.showHUD = false;
+	}
+
+	RefreshMenuItems();
+	Refresh();
+	event.Skip();
+}
+
 void MainWindow::OnShowNeighborClick(wxCommandEvent& event)
 {
 	if (_gameSettings.showNeighbors == true)
@@ -758,6 +779,9 @@ void MainWindow::OnRandomizeClick(wxCommandEvent& event)
 	}
 
 	PopulateMatrix();
+	RefreshMenuItems();
+	_drawPanel->Refresh();
+	Refresh();
 }
 
 void MainWindow::OnSeededRandomClick(wxCommandEvent& event)
@@ -770,6 +794,10 @@ void MainWindow::OnSeededRandomClick(wxCommandEvent& event)
 	}
 
 	PopulateSeededMatrix();
+	RefreshMenuItems();
+	_drawPanel->Refresh();
+	Refresh();
+
 }
 
 void MainWindow::RefreshMenuItems()
@@ -803,7 +831,6 @@ void MainWindow::PopulateMatrix()
 
 		}
 	}
-	_drawPanel->Refresh();
 }
 
 void MainWindow::PopulateSeededMatrix()
@@ -827,7 +854,6 @@ void MainWindow::PopulateSeededMatrix()
 			_gameBoard[i][j] = _randomMatrix[i][j];
 		}
 	}
-	_drawPanel->Refresh();
 
 }
 

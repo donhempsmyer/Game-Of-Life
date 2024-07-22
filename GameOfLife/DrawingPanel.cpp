@@ -52,8 +52,11 @@ void DrawingPanel::OnMouseUp(wxMouseEvent& event)
 		rGameBoard[xNDX][yNDX] = true;
 	}
 
+	if (ptrGameSettings->showNeighbors == true)
+	{
+		MainWindow::OnShowNeighborClick;
+	}
 
-	
 	Refresh();
 }
 
@@ -82,7 +85,7 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 
 	int neighborPosX = 0;
 	int neighborPosY = 0;
-	drawSurface->SetFont(wxFontInfo(16), *wxRED);
+	drawSurface->SetFont(wxFontInfo(8), *wxRED);
 	
 	for (int rowNum = 0; rowNum < ptrGameSettings->gridSize; rowNum++)
 	{
@@ -150,7 +153,11 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 				wxString displayNeighbors = std::to_string(rNeighborCountVect[columnNum][rowNum]);
 				neighborPosX = (xColumnStart + (mCellWidth / 2.2));
 				neighborPosY = (yColumnStart + (mCellHeight / 3));
-				drawSurface->DrawText(displayNeighbors, neighborPosX, neighborPosY);
+
+				if (rNeighborCountVect[columnNum][rowNum] >= 1)
+				{
+					drawSurface->DrawText(displayNeighbors, neighborPosX, neighborPosY);
+				}
 			}
 
 
@@ -164,6 +171,37 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 		xTenByTen = 0;
 		yTenByTen++;
 	}
+
+	if (ptrGameSettings->showHUD == true)
+	{
+		drawSurface->SetFont(wxFontInfo(16), *wxRED);
+		wxString hudHeader = "HUD INFO:";
+		wxString genInfo = "Generations: " + std::to_string(ptrGameSettings->generationCount);
+		wxString cellInfo = "Living Cells: " + std::to_string(ptrGameSettings->livingCellCount);
+		wxString boundaryInfo;
+		if (ptrGameSettings->isFinite == true)
+		{
+			boundaryInfo = "Boundary Mode: Finite";
+		}
+		else if (ptrGameSettings->isFinite == false)
+		{
+			boundaryInfo = "Boundary Mode: Toroidal";
+		}
+		wxString universeSize = "Universe Size: " + std::to_string(ptrGameSettings->gridSize) + "x" + std::to_string(ptrGameSettings->gridSize);
+		double xTextStart = 10;
+		double yTextStart = panelHeight;
+		drawSurface->DrawText(hudHeader, xTextStart, yTextStart - 100);
+		drawSurface->DrawText(genInfo, xTextStart, yTextStart - 80);
+		drawSurface->DrawText(cellInfo, xTextStart, yTextStart - 60);
+		drawSurface->DrawText(boundaryInfo, xTextStart, yTextStart - 40);
+		drawSurface->DrawText(universeSize, xTextStart, yTextStart - 20);
+
+
+
+	}
+
+
+
 }
 
 

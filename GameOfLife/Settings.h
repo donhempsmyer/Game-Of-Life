@@ -12,11 +12,14 @@ struct settingsStruct
 	int gridSize = 15;
 	int msInterval = 50;
 	int userSeed = 0;
+	int generationCount = 0;
+	int livingCellCount = 0;
 	bool isFinite = true;
 	bool showNeighbors = false;
 	bool isSeeded = false;
 	bool hideGrid = false;
 	bool tenByTen = false;
+	bool showHUD = false;
 
 	unsigned int livingRed = 128;
 	unsigned int livingBlue = 128;
@@ -84,11 +87,14 @@ struct settingsStruct
 		gridSize = 15;
 		msInterval = 50;
 		userSeed = 0;
+		generationCount = 0;
+		livingCellCount = 0;
 		isFinite = true;
 		showNeighbors = false;
 		isSeeded = false;
 		hideGrid = false;
 		tenByTen = false;
+		showHUD = false;
 
 		SetLivingColor(*wxLIGHT_GREY);
 		SetDeadColor(*wxWHITE);

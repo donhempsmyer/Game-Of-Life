@@ -8,6 +8,7 @@ class MainWindow :  public wxFrame
 {
 public:
 
+
 	wxStatusBar* _windowStatusBar = nullptr;
 	wxToolBar* _windowToolBar = nullptr;
 	wxTimer* _timer = nullptr;
@@ -20,6 +21,7 @@ public:
 	wxMenuItem* _toroidal = nullptr;
 	wxMenuItem* _showGrid = nullptr;
 	wxMenuItem* _showTenByTen = nullptr;
+	wxMenuItem* _showHUD = nullptr;
 	wxMenuItem* _showNeighborCount = nullptr;
 	wxMenuItem* _randomize = nullptr;
 	wxMenuItem* _withSeedRandomize = nullptr;
@@ -57,6 +59,7 @@ public:
 	void OnToroidalClick(wxCommandEvent& event);
 	void OnShowGridClick(wxCommandEvent& event);
 	void OnShowTenByTenClick(wxCommandEvent& event);
+	void OnShowHUDClick(wxCommandEvent& event);
 	void OnShowNeighborClick(wxCommandEvent& event);
 	void OnRandomizeClick(wxCommandEvent& event);
 	void OnSeededRandomClick(wxCommandEvent& event);
@@ -75,8 +78,7 @@ private:
 	wxBoxSizer* _sizer = nullptr;
 	std::vector<std::vector<bool>> _gameBoard;
 	std::vector<std::vector<bool>> _sandBox;
-	int _generationCount = 0;
-	int _livingCellCount = 0;
+	
 	int _msFireRate = 50;
 	std::vector<std::vector<int>> _neighborCountVector;
 	std::vector<std::vector<bool>> _randomMatrix;
