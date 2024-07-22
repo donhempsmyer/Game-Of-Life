@@ -15,6 +15,8 @@ struct settingsStruct
 	bool isFinite = true;
 	bool showNeighbors = false;
 	bool isSeeded = false;
+	bool hideGrid = false;
+	bool tenByTen = false;
 
 	unsigned int livingRed = 128;
 	unsigned int livingBlue = 128;
@@ -85,6 +87,8 @@ struct settingsStruct
 		isFinite = true;
 		showNeighbors = false;
 		isSeeded = false;
+		hideGrid = false;
+		tenByTen = false;
 
 		SetLivingColor(*wxLIGHT_GREY);
 		SetDeadColor(*wxWHITE);

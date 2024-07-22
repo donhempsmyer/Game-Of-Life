@@ -33,6 +33,8 @@ EVT_MENU(wxID_NEW, MainWindow::OnNewClick)
 EVT_MENU(wxID_EXIT, MainWindow::OnExitClick)
 EVT_MENU(30003, MainWindow::OnFiniteClick)
 EVT_MENU(30004, MainWindow::OnToroidalClick)
+EVT_MENU(30010, MainWindow::OnShowGridClick)
+EVT_MENU(30011, MainWindow::OnShowTenByTenClick)
 EVT_MENU(30005, MainWindow::OnShowNeighborClick)
 EVT_MENU(30006, MainWindow::OnRandomizeClick)
 EVT_MENU(30007, MainWindow::OnSeededRandomClick)
@@ -83,6 +85,12 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 	_toroidal = new wxMenuItem(_viewMenu, 30004, "Toroidal", "", wxITEM_CHECK);
 	_toroidal->SetCheckable(true);
 	_viewMenu->Append(_toroidal);
+	_showGrid = new wxMenuItem(_viewMenu, 30010, "Hide Grid Lines", "", wxITEM_CHECK);
+	_showGrid->SetCheckable(true);
+	_viewMenu->Append(_showGrid);
+	_showTenByTen = new wxMenuItem(_viewMenu, 30011, "Show Thickened 10x10 Grid", "", wxITEM_CHECK);
+	_showTenByTen->SetCheckable(true);
+	_viewMenu->Append(_showTenByTen);
 	_showNeighborCount = new wxMenuItem(_optionMenu, 30005, "Show Neighbor Count", "", wxITEM_CHECK);
 	_showNeighborCount->SetCheckable(true);
 	_optionMenu->Append(_showNeighborCount);
@@ -471,6 +479,7 @@ void MainWindow::OnImportClick(wxCommandEvent& event)
 	}
 	_drawPanel->Refresh();
 	_gameSettings.SaveData();
+	Refresh();
 
 
 	event.Skip();
@@ -604,6 +613,7 @@ void MainWindow::OnOpenClick(wxCommandEvent& event)
 	}
 	_drawPanel->Refresh();
 	_gameSettings.SaveData();
+	Refresh();
 
 
 	event.Skip();
@@ -660,6 +670,7 @@ void MainWindow::OnFiniteClick(wxCommandEvent& event)
 {
 	_gameSettings.isFinite = true;
 	RefreshMenuItems();
+	Refresh();
 	event.Skip();
 }
 
@@ -667,6 +678,40 @@ void MainWindow::OnToroidalClick(wxCommandEvent& event)
 {
 	_gameSettings.isFinite = false;
 	RefreshMenuItems();
+	Refresh();
+	event.Skip();
+}
+
+void MainWindow::OnShowGridClick(wxCommandEvent& event)
+{
+	if (_gameSettings.hideGrid == false)
+	{
+		_gameSettings.hideGrid = true;
+	}
+	else if (_gameSettings.hideGrid == true)
+	{
+		_gameSettings.hideGrid = false;
+	}
+
+	RefreshMenuItems();
+	Refresh();
+	event.Skip();
+
+}
+
+void MainWindow::OnShowTenByTenClick(wxCommandEvent& event)
+{
+	if (_gameSettings.tenByTen == false)
+	{
+		_gameSettings.tenByTen = true;
+	}
+	else if (_gameSettings.tenByTen == true)
+	{
+		_gameSettings.tenByTen = false;
+	}
+
+	RefreshMenuItems();
+	Refresh();
 	event.Skip();
 }
 

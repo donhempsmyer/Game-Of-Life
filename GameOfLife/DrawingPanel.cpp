@@ -63,7 +63,7 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 	dc.Clear();
 	wxGraphicsContext* drawSurface = wxGraphicsContext::Create(dc);
 	if (!drawSurface) { return; }
-	drawSurface->SetPen(*wxBLACK);
+	drawSurface->SetPen(wxColor(0,0,0,20));
 	drawSurface->SetBrush(*wxWHITE);
 	
 	int panelWidth;
@@ -76,6 +76,9 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 	mCellHeight = panelHeight / ptrGameSettings->gridSize;
 	int xColumnStart = 0;
 	int yColumnStart = 0;
+
+	int xTenByTen = 0;
+	int yTenByTen = 0;
 
 	int neighborPosX = 0;
 	int neighborPosY = 0;
@@ -95,12 +98,54 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 			}
 			if (ptrGameSettings->showNeighbors == false)
 			{
-				drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
+				if (ptrGameSettings->hideGrid == true)
+				{
+					drawSurface->SetPen(wxTransparentColor);
+					drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
+				}
+				else
+				{
+					drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
+				}
 			}
+
+
+
+
+			if (ptrGameSettings->tenByTen == true)
+			{
+				dc.SetPen(*wxBLACK);
+				if (xTenByTen % 10 == 0)
+				{
+					wxPoint vStart(xColumnStart, yColumnStart);
+					wxPoint vEnd(xColumnStart, yColumnStart + mCellHeight);
+
+					dc.DrawLine(vStart, vEnd);
+				}
+				if (yTenByTen % 10 == 0)
+				{
+					wxPoint hStart(xColumnStart, yColumnStart);
+					wxPoint hEnd(xColumnStart + mCellWidth, yColumnStart);
+
+					dc.DrawLine(hStart, hEnd);
+				}
+			}
+
+
+
+
 
 			if (ptrGameSettings->showNeighbors == true)
 			{
-				drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
+				if (ptrGameSettings->hideGrid == true)
+				{
+					drawSurface->SetPen(wxTransparentColor);
+					drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
+				}
+				else
+				{
+					drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
+				}
 
 				wxString displayNeighbors = std::to_string(rNeighborCountVect[columnNum][rowNum]);
 				neighborPosX = (xColumnStart + (mCellWidth / 2.2));
@@ -111,11 +156,13 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 
 
 
-
 			xColumnStart = xColumnStart + mCellWidth;
+			xTenByTen++;
 		}
 		yColumnStart = yColumnStart + mCellHeight;
 		xColumnStart = 0;
+		xTenByTen = 0;
+		yTenByTen++;
 	}
 }
 

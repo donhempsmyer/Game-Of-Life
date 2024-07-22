@@ -18,6 +18,8 @@ public:
 	wxMenu* _optionMenu = nullptr;
 	wxMenuItem* _finite = nullptr;
 	wxMenuItem* _toroidal = nullptr;
+	wxMenuItem* _showGrid = nullptr;
+	wxMenuItem* _showTenByTen = nullptr;
 	wxMenuItem* _showNeighborCount = nullptr;
 	wxMenuItem* _randomize = nullptr;
 	wxMenuItem* _withSeedRandomize = nullptr;
@@ -53,6 +55,8 @@ public:
 
 	void OnFiniteClick(wxCommandEvent& event);
 	void OnToroidalClick(wxCommandEvent& event);
+	void OnShowGridClick(wxCommandEvent& event);
+	void OnShowTenByTenClick(wxCommandEvent& event);
 	void OnShowNeighborClick(wxCommandEvent& event);
 	void OnRandomizeClick(wxCommandEvent& event);
 	void OnSeededRandomClick(wxCommandEvent& event);
