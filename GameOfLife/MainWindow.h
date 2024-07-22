@@ -43,6 +43,11 @@ public:
 	void ClearBoard();
 
 	void OnSettingsClick(wxCommandEvent& event);
+	void OnSaveClick(wxCommandEvent& event);
+	void OnOpenClick(wxCommandEvent& event);
+	void OnNewClick(wxCommandEvent& event);
+	void OnSaveAsClick(wxCommandEvent& event);
+	void OnExitClick(wxCommandEvent& event);
 
 	void OnFiniteClick(wxCommandEvent& event);
 	void OnToroidalClick(wxCommandEvent& event);
@@ -69,6 +74,8 @@ private:
 	int _msFireRate = 50;
 	std::vector<std::vector<int>> _neighborCountVector;
 	std::vector<std::vector<bool>> _randomMatrix;
+	std::string _buffer;
+	std::string _loadedFileName;
 	
 };
 

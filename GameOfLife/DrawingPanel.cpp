@@ -53,7 +53,7 @@ void DrawingPanel::OnMouseUp(wxMouseEvent& event)
 	}
 
 
-
+	
 	Refresh();
 }
 
@@ -93,11 +93,23 @@ void DrawingPanel::OnPaint(wxPaintEvent& paintEvent)
 			{
 				drawSurface->SetBrush(ptrGameSettings->GetDeadColor());
 			}
-			drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
-			wxString displayNeighbors = std::to_string(rNeighborCountVect[columnNum][rowNum]);
-			neighborPosX = (xColumnStart + (mCellWidth / 2.2));
-			neighborPosY = (yColumnStart + (mCellHeight / 3));
-			drawSurface->DrawText(displayNeighbors, neighborPosX, neighborPosY);
+			if (ptrGameSettings->showNeighbors == false)
+			{
+				drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
+			}
+
+			if (ptrGameSettings->showNeighbors == true)
+			{
+				drawSurface->DrawRectangle(xColumnStart, yColumnStart, mCellWidth, mCellHeight);
+
+				wxString displayNeighbors = std::to_string(rNeighborCountVect[columnNum][rowNum]);
+				neighborPosX = (xColumnStart + (mCellWidth / 2.2));
+				neighborPosY = (yColumnStart + (mCellHeight / 3));
+				drawSurface->DrawText(displayNeighbors, neighborPosX, neighborPosY);
+			}
+
+
+
 
 
 			xColumnStart = xColumnStart + mCellWidth;

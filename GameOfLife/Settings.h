@@ -14,7 +14,7 @@ struct settingsStruct
 	int userSeed = 0;
 	bool isFinite = true;
 	bool showNeighbors = false;
-	bool isSeeded = true;
+	bool isSeeded = false;
 
 	unsigned int livingRed = 128;
 	unsigned int livingBlue = 128;

@@ -6,6 +6,7 @@
 #include "trash.xpm"
 #include "SettingsDialog.h"
 #include "wx/numdlg.h"
+#include "wx/filedlg.h"
 
 #define TOOLBAR_PLAY_ICON 10001
 #define TOOLBAR_PAUSE_ICON 10002
@@ -22,6 +23,11 @@ EVT_MENU(TOOLBAR_NEXT_ICON, MainWindow::OnNextButtonClick)
 EVT_MENU(TOOLBAR_TRASH_ICON, MainWindow::OnTrashButtonClick)
 EVT_TIMER(10005, MainWindow::OnTimerStart)
 EVT_MENU(30001, MainWindow::OnSettingsClick)
+EVT_MENU(wxID_SAVE, MainWindow::OnSaveClick)
+EVT_MENU(wxID_OPEN, MainWindow::OnOpenClick)
+EVT_MENU(wxID_SAVEAS, MainWindow::OnSaveAsClick)
+EVT_MENU(wxID_NEW, MainWindow::OnNewClick)
+EVT_MENU(wxID_EXIT, MainWindow::OnExitClick)
 EVT_MENU(30003, MainWindow::OnFiniteClick)
 EVT_MENU(30004, MainWindow::OnToroidalClick)
 EVT_MENU(30005, MainWindow::OnShowNeighborClick)
@@ -33,7 +39,7 @@ EVT_SIZE(MainWindow::OnSizeChanged)
 
 wxEND_EVENT_TABLE()
 
-MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint(0, 0), wxSize(200, 200)) 
+MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint(0, 0), wxSize(700, 700)) 
 {
 	_windowStatusBar = CreateStatusBar(3);
 	UpdateStatusBar();
@@ -56,9 +62,12 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 	SetMenuBar(_menu);
 
 	wxMenu* _fileMenu = new wxMenu();
+	_fileMenu->Append(wxID_NEW);
 	_fileMenu->Append(wxID_OPEN);
 	_fileMenu->Append(wxID_SAVE);
+	_fileMenu->Append(wxID_SAVEAS);
 	_fileMenu->Append(30001, "Settings");
+	_fileMenu->Append(wxID_EXIT);
 	_menu->Append(_fileMenu, "File");
 
 	wxMenu* _viewMenu = new wxMenu();
@@ -91,11 +100,11 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 	Bind(wxEVT_SIZE, &MainWindow::OnSizeChanged, this);
 	SetSizer(_sizer);
 
+	RefreshMenuItems();
 	_gameSettings.LoadData();
 
 	InitializeGrid();
 	this->Layout();
-	RefreshMenuItems();
 }
 
 MainWindow::~MainWindow()
@@ -266,6 +275,7 @@ void MainWindow::NextGeneration()
 
 	_generationCount++;
 	UpdateStatusBar();
+	_drawPanel->Refresh();
 	Refresh();
 
 }
@@ -279,10 +289,19 @@ void MainWindow::ClearBoard()
 			_gameBoard[j][i] = false;
 		}
 	}
+
+	for (int i = 0; i < _neighborCountVector.size(); i++)
+	{
+		for (int j = 0; j < _neighborCountVector[i].size(); j++)
+		{
+			_neighborCountVector[j][i] = 0;
+		}
+	}
+
 	_livingCellCount = 0;
 	_generationCount = 0;
 	UpdateStatusBar();
-	Refresh();
+	_drawPanel->Refresh();
 }
 
 void MainWindow::OnSettingsClick(wxCommandEvent& event)
@@ -296,6 +315,186 @@ void MainWindow::OnSettingsClick(wxCommandEvent& event)
 		_gameSettings.SaveData();
 	}
 
+}
+
+void MainWindow::OnSaveClick(wxCommandEvent& event)
+{
+	if (_loadedFileName.empty())
+	{
+		wxFileDialog fileDialog(this, "Save Game of Life File", wxEmptyString, wxEmptyString, "Game of Life Files (*.cells) | *.cells", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+		if (fileDialog.ShowModal() == wxID_CANCEL)
+		{
+			return;
+		}
+
+		std::ofstream fileStream;
+		fileStream.open((std::string)fileDialog.GetFilename());
+		if (fileStream.is_open())
+		{
+			for (int i = 0; i < _randomMatrix.size(); i++)
+			{
+				for (int j = 0; j < _randomMatrix[i].size(); j++)
+				{
+					if (_randomMatrix[i][j])
+					{
+						fileStream << '*';
+					}
+					else
+					{
+						fileStream << '.';
+					}
+				}
+				fileStream << '\n';
+			}
+
+			fileStream.close();
+		}
+	}
+	else
+	{
+		std::ofstream _loadedFile;
+		_loadedFile.open(_loadedFileName);
+
+		if (_loadedFile.is_open())
+		{
+			for (int i = 0; i < _randomMatrix.size(); i++)
+			{
+				for (int j = 0; j < _randomMatrix[i].size(); j++)
+				{
+					if (_randomMatrix[i][j])
+					{
+						_loadedFile << '*';
+					}
+					else
+					{
+						_loadedFile << '.';
+					}
+				}
+				_loadedFile << '\n';
+			}
+
+			_loadedFile.close();
+		}
+	}
+
+	event.Skip();
+}
+
+void MainWindow::OnOpenClick(wxCommandEvent& event)
+{
+	wxFileDialog fileDialog(this, "Open Game of Life File", wxEmptyString, wxEmptyString, "Game of Life Files (*.cells) | *.cells", wxFD_OPEN);
+	if (fileDialog.ShowModal() == wxID_CANCEL)
+	{
+		return;
+	}
+
+	for (int i = 0; i < _randomMatrix.size(); i++)
+	{
+		_randomMatrix[i].clear();
+		_randomMatrix.resize(0);
+	}
+	_randomMatrix.clear();
+	_randomMatrix.resize(0);
+
+	std::ifstream _loadedFile;
+	int index = 0;
+	_loadedFileName = (std::string)fileDialog.GetFilename();
+	_loadedFile.open(_loadedFileName);
+	if (_loadedFile.is_open())
+	{
+		
+		while (!_loadedFile.eof())
+		{
+			std::getline(_loadedFile, _buffer);
+			if (_buffer.size() == 0)
+			{
+				break;
+			}
+			if (_randomMatrix.size() == 0)
+			{
+				_randomMatrix.resize(_buffer.size());
+			}
+			_randomMatrix[index].resize(_buffer.size());
+			for (int i = 0; i < _buffer.size(); i++)
+			{
+				if (_buffer[i] == '*')
+				{
+					_randomMatrix[index][i] = true;
+				}
+				else
+				{
+					_randomMatrix[index][i] = false;
+				}
+			}
+			index++;
+		} 
+
+		_loadedFile.close();
+	}
+
+	_gameSettings.SetGridSize(_randomMatrix.size());
+
+	InitializeGrid();
+
+	for (int i = 0; i < _randomMatrix.size(); i++)
+	{
+		for (int j = 0; j < _randomMatrix[i].size(); j++)
+		{
+			_gameBoard[i][j] = _randomMatrix[i][j];
+		}
+	}
+	_drawPanel->Refresh();
+	_gameSettings.SaveData();
+
+
+	event.Skip();
+}
+
+void MainWindow::OnNewClick(wxCommandEvent& event)
+{
+	ClearBoard();
+	_loadedFileName = "";
+	_drawPanel->Refresh();
+	Refresh();
+}
+
+void MainWindow::OnSaveAsClick(wxCommandEvent& event)
+{
+	wxFileDialog fileDialog(this, "Save Game of Life File", wxEmptyString, wxEmptyString, "Game of Life Files (*.cells) | *.cells", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+	if (fileDialog.ShowModal() == wxID_CANCEL)
+	{
+		return;
+	}
+
+	std::ofstream fileStream;
+	fileStream.open((std::string)fileDialog.GetFilename());
+	if (fileStream.is_open())
+	{
+		for (int i = 0; i < _randomMatrix.size(); i++)
+		{
+			for (int j = 0; j < _randomMatrix[i].size(); j++)
+			{
+				if (_randomMatrix[i][j])
+				{
+					fileStream << '*';
+				}
+				else
+				{
+					fileStream << '.';
+				}
+			}
+			fileStream << '\n';
+		}
+
+		fileStream.close();
+	}
+
+	event.Skip();
+}
+
+void MainWindow::OnExitClick(wxCommandEvent& event)
+{
+	MainWindow::Close();
 }
 
 void MainWindow::OnFiniteClick(wxCommandEvent& event)
@@ -314,19 +513,40 @@ void MainWindow::OnToroidalClick(wxCommandEvent& event)
 
 void MainWindow::OnShowNeighborClick(wxCommandEvent& event)
 {
-	_neighborCountVector.resize(_gameSettings.GetGridSize());
-	for (int i = 0; i < _neighborCountVector.size(); i++)
+	if (_gameSettings.showNeighbors == true)
 	{
-		_neighborCountVector[i].resize(_gameSettings.GetGridSize());
+		_gameSettings.showNeighbors == false;
 	}
+	else if (_gameSettings.showNeighbors == false)
+	{
+		_gameSettings.showNeighbors = true;
+		_neighborCountVector.resize(_gameSettings.GetGridSize());
+		for (int i = 0; i < _neighborCountVector.size(); i++)
+		{
+			_neighborCountVector[i].resize(_gameSettings.GetGridSize());
+		}
 
+		for (int i = 0; i < _neighborCountVector.size(); i++)
+		{
+			for (int j = 0; j < _neighborCountVector[i].size(); j++)
+			{
+				_neighborCountVector[j][i] = LivingNeighborCount(j, i);
+
+			}
+		}
+	}
+	
+
+	_drawPanel->Refresh();
 
 	RefreshMenuItems();
+	_gameSettings.SaveData();
 	event.Skip();
 }
 
 void MainWindow::OnRandomizeClick(wxCommandEvent& event)
 {
+	_gameSettings.isSeeded = false;
 	_randomMatrix.resize(_gameSettings.GetGridSize());
 	for (int i = 0; i < _randomMatrix.size(); i++)
 	{
@@ -338,6 +558,7 @@ void MainWindow::OnRandomizeClick(wxCommandEvent& event)
 
 void MainWindow::OnSeededRandomClick(wxCommandEvent& event)
 {
+	_gameSettings.isSeeded = true;
 	_randomMatrix.resize(_gameSettings.GetGridSize());
 	for (int i = 0; i < _randomMatrix.size(); i++)
 	{
@@ -378,6 +599,7 @@ void MainWindow::PopulateMatrix()
 
 		}
 	}
+	_drawPanel->Refresh();
 }
 
 void MainWindow::PopulateSeededMatrix()
@@ -401,6 +623,7 @@ void MainWindow::PopulateSeededMatrix()
 			_gameBoard[i][j] = _randomMatrix[i][j];
 		}
 	}
+	_drawPanel->Refresh();
 
 }
 
