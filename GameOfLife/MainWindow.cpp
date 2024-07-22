@@ -166,6 +166,7 @@ void MainWindow::OnNextButtonClick(wxCommandEvent& event)
 
 void MainWindow::OnTrashButtonClick(wxCommandEvent& event)
 {
+	_timer->Stop();
 	ClearBoard();
 }
 
@@ -173,30 +174,108 @@ int MainWindow::LivingNeighborCount(int _column, int _row)
 {
 	int livingCount = 0;
 
-	for (int i = (_row - 1); (i < (_row + 2)); i++)
+	if (_gameSettings.isFinite == true)
 	{
-		if (i < 0 || i >= _gameSettings.gridSize)
+		for (int i = (_row - 1); (i < (_row + 2)); i++)
 		{
-			continue;
-		}
-		for (int j = (_column  - 1); j < (_column + 2); j++)
-		{
-			if (j < 0 || j >= _gameSettings.gridSize)
-			{  
-				continue;
-			}
-			if ((j == _column) && (i == _row))
+			if (i < 0 || i >= _gameSettings.gridSize)
 			{
 				continue;
 			}
-			if (_gameBoard[j][i] == true)
+			for (int j = (_column - 1); j < (_column + 2); j++)
 			{
-				livingCount++;
+				if (j < 0 || j >= _gameSettings.gridSize)
+				{
+					continue;
+				}
+				if ((j == _column) && (i == _row))
+				{
+					continue;
+				}
+				if (_gameBoard[j][i] == true)
+				{
+					livingCount++;
+				}
 			}
+
 		}
-		
+		return livingCount;
 	}
-	return livingCount;
+	else if (_gameSettings.isFinite == false)
+	{
+		bool rowTor = false;
+		bool colTor = false;
+		int rowToroid = -1;
+		int colToroid = -1;
+		for (int i = (_row - 1); (i < (_row + 2)); i++)
+		{
+			if (i == -1)
+			{
+				rowTor = true;
+				rowToroid = _gameSettings.gridSize-1;
+				continue;
+			}
+			if (i == _gameSettings.gridSize)
+			{
+				rowTor = true;
+				rowToroid = 0;
+			}
+			for (int j = (_column - 1); j < (_column + 2); j++)
+			{
+				if (j == -1)
+				{
+					colTor = true;
+					colToroid = _gameSettings.gridSize - 1;
+					continue;
+				}
+				if (j == _gameSettings.gridSize)
+				{
+					colTor = true;
+					colToroid = 0;
+					
+				}
+				if ((j == _column) && (i == _row))
+				{
+					continue;
+				}
+				if ((i <= _gameSettings.gridSize -1) && (j <= _gameSettings.gridSize -1))
+				{
+					if (_gameBoard[j][i] == true)
+					{
+						livingCount++;
+					}
+					continue;
+				}
+				else if (colTor == true && rowTor == true)
+				{
+					if (_gameBoard[colToroid][rowToroid] == true)
+					{
+						livingCount++;
+					}
+					continue;
+				}
+				else if (rowTor == true) 
+				{
+					if (_gameBoard[j][rowToroid] == true)
+					{
+						livingCount++;
+					}
+					continue;
+				}
+				else if (colTor == true)
+				{
+					if (_gameBoard[colToroid][i] == true)
+					{
+						livingCount++;
+					}
+					continue;
+				}
+			
+			}
+
+		}
+		return livingCount;
+	}
 }
 
 void MainWindow::NextGeneration()
@@ -282,6 +361,7 @@ void MainWindow::NextGeneration()
 
 void MainWindow::ClearBoard()
 {
+	
 	for (int i = 0; i < _gameBoard.size(); i++)
 	{
 		for (int j = 0; j < _gameBoard.size(); j++)
