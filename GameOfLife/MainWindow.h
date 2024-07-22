@@ -43,6 +43,8 @@ public:
 	void ClearBoard();
 
 	void OnSettingsClick(wxCommandEvent& event);
+	void OnSettingsResetClick(wxCommandEvent& event);
+	void OnImportClick(wxCommandEvent& event);
 	void OnSaveClick(wxCommandEvent& event);
 	void OnOpenClick(wxCommandEvent& event);
 	void OnNewClick(wxCommandEvent& event);

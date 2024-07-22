@@ -25,7 +25,7 @@ struct settingsStruct
 	unsigned int deadBlue = 255;
 	unsigned int deadGreen = 255;
 	unsigned int deadAlpha = 255;
-	
+
 	void SetGridSize(int _gridSize)
 	{
 		gridSize = _gridSize;
@@ -75,6 +75,23 @@ struct settingsStruct
 		std::ifstream file("settings.bin", std::ios::binary | std::ios::in);
 		file.read((char*)this, sizeof(settingsStruct));
 		file.close();
+	}
+
+	void ResetSettings()
+	{
+		gridSize = 15;
+		msInterval = 50;
+		userSeed = 0;
+		isFinite = true;
+		showNeighbors = false;
+		isSeeded = false;
+
+		SetLivingColor(*wxLIGHT_GREY);
+		SetDeadColor(*wxWHITE);
+
+		SaveData();
+		
+
 	}
 
 

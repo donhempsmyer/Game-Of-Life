@@ -24,6 +24,8 @@ EVT_MENU(TOOLBAR_NEXT_ICON, MainWindow::OnNextButtonClick)
 EVT_MENU(TOOLBAR_TRASH_ICON, MainWindow::OnTrashButtonClick)
 EVT_TIMER(10005, MainWindow::OnTimerStart)
 EVT_MENU(30001, MainWindow::OnSettingsClick)
+EVT_MENU(30008, MainWindow::OnSettingsResetClick)
+EVT_MENU(30009, MainWindow::OnImportClick)
 EVT_MENU(wxID_SAVE, MainWindow::OnSaveClick)
 EVT_MENU(wxID_OPEN, MainWindow::OnOpenClick)
 EVT_MENU(wxID_SAVEAS, MainWindow::OnSaveAsClick)
@@ -67,7 +69,9 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 	_fileMenu->Append(wxID_OPEN);
 	_fileMenu->Append(wxID_SAVE);
 	_fileMenu->Append(wxID_SAVEAS);
+	_fileMenu->Append(30009, "Import");
 	_fileMenu->Append(30001, "Settings");
+	_fileMenu->Append(30008, "Reset Settings");
 	_fileMenu->Append(wxID_EXIT);
 	_menu->Append(_fileMenu, "File");
 
@@ -396,6 +400,80 @@ void MainWindow::OnSettingsClick(wxCommandEvent& event)
 		_gameSettings.SaveData();
 	}
 
+}
+
+void MainWindow::OnSettingsResetClick(wxCommandEvent& event)
+{
+	_gameSettings.ResetSettings();
+	Refresh();
+}
+
+void MainWindow::OnImportClick(wxCommandEvent& event)
+{
+	wxFileDialog fileDialog(this, "Import a Game of Life Board", wxEmptyString, wxEmptyString, "Game of Life Files (*.cells) | *.cells", wxFD_OPEN);
+	if (fileDialog.ShowModal() == wxID_CANCEL)
+	{
+		return;
+	}
+
+	for (int i = 0; i < _randomMatrix.size(); i++)
+	{
+		_randomMatrix[i].clear();
+		_randomMatrix.resize(0);
+	}
+	_randomMatrix.clear();
+	_randomMatrix.resize(0);
+
+	std::ifstream _importFile;
+	int index = 0;
+	_importFile.open((std::string)fileDialog.GetFilename());
+	if (_importFile.is_open())
+	{
+
+		while (!_importFile.eof())
+		{
+			std::getline(_importFile, _buffer);
+			if (_buffer.size() == 0)
+			{
+				break;
+			}
+			if (_randomMatrix.size() == 0)
+			{
+				_randomMatrix.resize(_buffer.size());
+			}
+			_randomMatrix[index].resize(_buffer.size());
+			for (int i = 0; i < _buffer.size(); i++)
+			{
+				if (_buffer[i] == '*')
+				{
+					_randomMatrix[index][i] = true;
+				}
+				else
+				{
+					_randomMatrix[index][i] = false;
+				}
+			}
+			index++;
+		}
+
+		_importFile.close();
+	}
+
+
+	InitializeGrid();
+
+	for (int i = 0; i < _randomMatrix.size(); i++)
+	{
+		for (int j = 0; j < _randomMatrix[i].size(); j++)
+		{
+			_gameBoard[i][j] = _randomMatrix[i][j];
+		}
+	}
+	_drawPanel->Refresh();
+	_gameSettings.SaveData();
+
+
+	event.Skip();
 }
 
 void MainWindow::OnSaveClick(wxCommandEvent& event)
