@@ -143,12 +143,6 @@
     <ClInclude Include="MainWindow.h" />
     <ClInclude Include="Settings.h" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="..\next.xpm" />
-    <None Include="..\pause.xpm" />
-    <None Include="..\play.xpm" />
-    <None Include="..\trash.xpm" />
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
