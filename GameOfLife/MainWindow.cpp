@@ -86,9 +86,9 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 	_toroidal = new wxMenuItem(_viewMenu, 30004, "Toroidal", "", wxITEM_CHECK);
 	_toroidal->SetCheckable(true);
 	_viewMenu->Append(_toroidal);
-	_showGrid = new wxMenuItem(_viewMenu, 30010, "Hide Grid Lines", "", wxITEM_CHECK);
-	_showGrid->SetCheckable(true);
-	_viewMenu->Append(_showGrid);
+	_hideGrid = new wxMenuItem(_viewMenu, 30010, "Hide Grid Lines", "", wxITEM_CHECK);
+	_hideGrid->SetCheckable(true);
+	_viewMenu->Append(_hideGrid);
 	_showTenByTen = new wxMenuItem(_viewMenu, 30011, "Show Thickened 10x10 Grid", "", wxITEM_CHECK);
 	_showTenByTen->SetCheckable(true);
 	_viewMenu->Append(_showTenByTen);
@@ -805,6 +805,10 @@ void MainWindow::RefreshMenuItems()
 
 	_finite->Check(_gameSettings.isFinite);
 	_toroidal->Check(!_gameSettings.isFinite);
+	_showNeighborCount->Check(_gameSettings.showNeighbors);
+	_showTenByTen->Check(_gameSettings.tenByTen);
+	_showHUD->Check(_gameSettings.showHUD);
+	_hideGrid->Check(_gameSettings.hideGrid);
 	_withSeedRandomize->Check(_gameSettings.isSeeded);
 	_randomize->Check(!_gameSettings.isSeeded);
 	_gameSettings.SaveData();
@@ -829,6 +833,11 @@ void MainWindow::PopulateMatrix()
 			}
 			_gameBoard[i][j] = _randomMatrix[i][j];
 
+			if (_gameSettings.showNeighbors == true)
+			{
+				RefreshNeighbors();
+			}
+
 		}
 	}
 }
@@ -852,9 +861,36 @@ void MainWindow::PopulateSeededMatrix()
 				_randomMatrix[i][j] = false;
 			}
 			_gameBoard[i][j] = _randomMatrix[i][j];
+
+			if (_gameSettings.showNeighbors == true)
+			{
+				RefreshNeighbors();
+			}
 		}
 	}
 
+}
+
+void MainWindow::RefreshNeighbors()
+{
+
+
+	_neighborCountVector.resize(_gameSettings.GetGridSize());
+	for (int i = 0; i < _neighborCountVector.size(); i++)
+	{
+		_neighborCountVector[i].resize(_gameSettings.GetGridSize());
+	}
+
+	for (int i = 0; i < _neighborCountVector.size(); i++)
+	{
+		for (int j = 0; j < _neighborCountVector[i].size(); j++)
+		{
+			_neighborCountVector[j][i] = LivingNeighborCount(j, i);
+
+		}
+	}
+	_drawPanel->Refresh();
+	Refresh();
 }
 
 

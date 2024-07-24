@@ -52,10 +52,7 @@ void DrawingPanel::OnMouseUp(wxMouseEvent& event)
 		rGameBoard[xNDX][yNDX] = true;
 	}
 
-	if (ptrGameSettings->showNeighbors == true)
-	{
-		MainWindow::OnShowNeighborClick;
-	}
+
 
 	Refresh();
 }

@@ -19,7 +19,7 @@ public:
 	wxMenu* _optionMenu = nullptr;
 	wxMenuItem* _finite = nullptr;
 	wxMenuItem* _toroidal = nullptr;
-	wxMenuItem* _showGrid = nullptr;
+	wxMenuItem* _hideGrid = nullptr;
 	wxMenuItem* _showTenByTen = nullptr;
 	wxMenuItem* _showHUD = nullptr;
 	wxMenuItem* _showNeighborCount = nullptr;
@@ -68,6 +68,8 @@ public:
 
 	void PopulateMatrix();
 	void PopulateSeededMatrix();
+
+	void RefreshNeighbors();
 
 
 	wxDECLARE_EVENT_TABLE();
