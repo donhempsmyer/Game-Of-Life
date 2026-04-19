@@ -110,7 +110,7 @@ MainWindow::MainWindow() : wxFrame(_drawPanel, wxID_ANY, "Game Of Life", wxPoint
 
 
 	_drawPanel = new DrawingPanel(this, wxSize(100,100), _gameBoard, _gameSettings, _neighborCountVector);
-
+	//
 
 	_sizer = new wxBoxSizer(wxVERTICAL);
 	_sizer->Add(_drawPanel, 1, wxEXPAND | wxALL);
